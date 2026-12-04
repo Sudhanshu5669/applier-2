@@ -1,0 +1,25 @@
+# Optional vector stores. `docker compose up -d`, then set [store].backend in config.toml and
+# run `python -m applier2 index`. Data stays on this machine (named volumes).
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: applier
+      POSTGRES_PASSWORD: applier
+      POSTGRES_DB: applier2
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: [osdata:/usr/share/opensearch/data]
+
+volumes:
+  pgdata:
+  osdata:

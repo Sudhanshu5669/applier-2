@@ -1,0 +1,9 @@
+# Copy to me/seeds.toml (git-ignored). Points of contact: the crawler starts here and follows
+# links to your other profiles (GitHub bio/blog/social accounts/profile README, your site).
+# Anything works: "github:<login>", a GitHub/LinkedIn/LeetCode/Codeforces/Devpost/dev.to URL,
+# or your personal site. Leave empty to use github/linkedin from applier's me/profile.toml.
+seeds = []
+
+# Help attribute commits to you (git author names/emails you've used). Optional.
+names = []
+emails = []

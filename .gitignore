@@ -1,0 +1,11 @@
+# Personal: seeds, secrets, evidence, crawl cache, cloned repos, profile, matches, briefs, resumes.
+/me/
+# Downloaded ONNX models and caches
+/models/
+/data/cache/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# Session handoff: holds personal job-search state (roles, scores, names). Local only.
+/HANDOFF.md

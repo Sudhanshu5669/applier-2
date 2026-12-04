@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Journal · Applier-2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same desk as the dashboard: deep sea ground, sky for the person's words, pink for what's missing */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0e2e50;--panel2:#123760;--ink:#ffffff;--mut:#a3bed8;--line:rgba(143,211,255,.16);--line2:rgba(143,211,255,.32);--sky:#8fd3ff;--pink:#ff5c8a;--green:#7be0b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+a{color:var(--sky)}
+button,input,textarea{font:inherit;color:inherit}
+h1{margin:0;font-size:clamp(28px,3.4vw,40px);font-weight:400;letter-spacing:-.02em;line-height:1.1}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:14px;color:var(--mut)}
+.sub{color:var(--mut);margin:10px 0 0;max-width:62ch}
+.thread{display:flex;flex-direction:column;gap:14px;margin:28px 0 180px}
+.msg{max-width:88%;padding:12px 16px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--panel2);border:1px solid var(--line2);border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px;white-space:normal}
+.meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;border:1px solid var(--line2);margin:2px 4px 2px 0}
+.chip.sk{color:var(--sky)}
+.chip.new{color:var(--mut)}
+.chip.logged{color:var(--green);border-color:rgba(123,224,176,.4)}
+.chip.skipped{color:var(--mut);opacity:.7}
+.ask{color:var(--pink)}
+.bot ul{margin:6px 0 0;padding-left:18px}
+.bot p{margin:0}
+.del{background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline;padding:0;font-size:13px}
+.day{align-self:center;font-size:13px;color:var(--mut);border-top:1px solid var(--line);width:100%;text-align:center;padding-top:10px}
+.composer{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 18px);padding:18px max(4vw,16px) 16px}
+.box{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:10px}
+textarea{width:100%;min-height:76px;max-height:40vh;resize:vertical;background:transparent;border:0;outline:none;padding:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{flex:1 1 260px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.row input[type=date]{flex:0 0 auto}
+.send{background:var(--sky);color:#0a2540;border:0;border-radius:8px;padding:0 18px;min-height:40px;font-weight:600;cursor:pointer}
+.send:disabled{opacity:.5;cursor:default}
+.hint{font-size:13px;color:var(--mut);margin:6px 4px 0}
+.err{color:var(--pink)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="nav"><a href="/">← Job fit map</a><span id="count"></span></div>
+<h1>What did you work on?</h1>
+<p class="sub">Tell it what you built, fixed or learned today and which tech you used. Entries stay on this machine in <code>me/journal/</code>.
+They become evidence when you run <code>/log</code> in Claude Code, which asks about anything vague and never adds what you didn't say.</p>
+<div class="thread" id="thread" aria-live="polite"></div>
+</div>
+
+<form class="composer" id="form">
+<div class="box">
+<label for="text" class="hint" style="display:block;margin:0 4px">Your entry</label>
+<textarea id="text" required placeholder="e.g. Added retry with exponential backoff to the Leadflow webhook worker in Node/Express; wrote Jest tests for the failure paths. My PR: …"></textarea>
+<div class="row">
+<input id="links" type="text" placeholder="Links: PR, commit, repo, demo (space-separated)" aria-label="Links">
+<input id="date" type="date" aria-label="Date">
+<button class="send" id="send" type="submit">Save</button>
+</div>
+<p class="hint" id="status">Ctrl+Enter to save.</p>
+</div>
+</form>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+$('date').value=today();
+const STATUS={new:'waiting for /log',logged:'saved as evidence',skipped:'not evidence'};
+
+function reply(e){
+  const h=e.hints||{skills:[],repos:[],ask:[]};
+  let s='';
+  if(e.status==='logged') s+=`<p>Saved as ${e.evidence.length} evidence item${e.evidence.length===1?'':'s'}.</p>`;
+  else if(e.status==='skipped') s+=`<p>Kept out of your evidence${e.note?': '+esc(e.note):''}.</p>`;
+  else s+=`<p>Got it.</p>`;
+  if(h.skills.length) s+=`<p style="margin-top:6px">Tech I recognise: ${h.skills.map(x=>`<span class="chip sk">${esc(x)}</span>`).join('')}</p>`;
+  if(h.repos.length) s+=`<p style="margin-top:4px">Your repo${h.repos.length>1?'s':''}: ${h.repos.map(esc).join(', ')}</p>`;
+  if(e.status==='new'&&h.ask.length) s+=`<ul>${h.ask.map(a=>`<li class="ask">${esc(a)}</li>`).join('')}</ul>`;
+  return s;
+}
+function linkify(t){return esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}
+
+function render(rows){
+  const t=$('thread');
+  if(!rows.length){t.innerHTML='<div class="msg bot"><p>Nothing yet. Start with today: what did you ship, fix or learn, and with what?</p></div>';$('count').textContent='';return}
+  const asc=[...rows].reverse();let last='',html='';
+  for(const e of asc){
+    if(e.date!==last){html+=`<div class="day">${esc(e.date)}</div>`;last=e.date}
+    const extra=e.links.filter(u=>!e.text.includes(u));
+    html+=`<div class="msg me">${linkify(e.text)}${extra.length?'\n'+extra.map(linkify).join('\n'):''}
+<div class="meta"><span class="chip ${e.status}">${STATUS[e.status]}</span>${e.status==='new'?`<button class="del" data-id="${esc(e.id)}">delete</button>`:''}</div></div>`;
+    html+=`<div class="msg bot">${reply(e)}</div>`;
+  }
+  t.innerHTML=html;
+  const n=rows.filter(r=>r.status==='new').length;
+  $('count').textContent=`${rows.length} entr${rows.length===1?'y':'ies'} · ${n} waiting for /log`;
+  scrollTo(0,document.body.scrollHeight);
+}
+async function load(){
+  try{const r=await fetch('/api/journal');render((await r.json()).entries)}
+  catch(e){$('status').innerHTML='<span class="err">Can\'t reach the server. Start it with <code>python -m applier2 serve</code>.</span>'}
+}
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;
+}
+$('form').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const text=$('text').value.trim();if(!text)return;
+  $('send').disabled=true;$('status').textContent='Saving…';
+  try{
+    await post('/api/journal',{text,links:$('links').value.split(/\s+/).filter(Boolean),date:$('date').value});
+    $('text').value='';$('links').value='';$('status').textContent='Saved. Add more, or run /log in Claude Code to turn entries into evidence.';
+    await load();$('text').focus();
+  }catch(e){$('status').innerHTML=`<span class="err">${esc(e.message)}</span>`}
+  finally{$('send').disabled=false}
+});
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('form').requestSubmit()});
+$('thread').addEventListener('click',async e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  try{await post('/api/journal/delete',{id:b.dataset.id});await load()}catch(err){$('status').innerHTML=`<span class="err">${esc(err.message)}</span>`}
+});
+load();
+</script>
+</body>
+</html>

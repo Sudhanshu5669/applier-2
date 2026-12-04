@@ -1,0 +1,158 @@
+# Skill taxonomy: one vocabulary for both sides of a match.
+#
+# The same entries detect skills in the person's code (package manifests, files, extensions)
+# and in text (resume, READMEs, job descriptions).
+#
+# aliases: matched as whole words, case-insensitive.
+#          "=Word" matches case-sensitively; "re:<regex>" is a raw, case-sensitive regex.
+# npm / pypi / go / cargo / maven / gem / pub: package names in manifests ("prefix*" allowed).
+# files: path globs in a repo (matched against the repo-relative path, lowercase).
+# ext:   file extensions counted for lines of code.
+# cat:   language | framework | data | infra | ai | concept | tool | mobile | testing
+
+[skills]
+# ---------------------------------------------------------------- languages
+"Python"      = { cat = "language", aliases = ["python", "python3"], ext = [".py"] }
+"JavaScript"  = { cat = "language", aliases = ["javascript", "=JS", "ecmascript", "es6"], ext = [".js", ".jsx", ".mjs", ".cjs"] }
+"TypeScript"  = { cat = "language", aliases = ["typescript", "=TS"], npm = ["typescript"], ext = [".ts", ".tsx"] }
+"Java"        = { cat = "language", aliases = ["java", "j2ee", "jvm"], ext = [".java"] }
+"C++"         = { cat = "language", aliases = ["c\\+\\+", "cpp", "=C/C\\+\\+"], ext = [".cpp", ".cc", ".cxx", ".hpp", ".hh"] }
+"C"           = { cat = "language", aliases = ["re:(?<![A-Za-z0-9_+#.\\-/])C(?![A-Za-z0-9_+#\\-])(?=\\s*(,|/|and|or|\\)|programming|language))", "=ANSI C"], ext = [".c", ".h"] }
+"C#"          = { cat = "language", aliases = ["c#", "csharp", "\\.net", "dotnet", "asp\\.net"], ext = [".cs"] }
+"Go"          = { cat = "language", aliases = ["golang", "go lang", "re:\\bGo\\b(?!\\s+(to|through|beyond|above|ahead|live|back|over|deep)\\b)(?!-to)"], ext = [".go"] }
+"Rust"        = { cat = "language", aliases = ["rust", "rustlang"], ext = [".rs"] }
+"Kotlin"      = { cat = "language", aliases = ["kotlin"], ext = [".kt", ".kts"] }
+"Swift"       = { cat = "language", aliases = ["=Swift", "swiftui"], ext = [".swift"] }
+"Dart"        = { cat = "language", aliases = ["=Dart"], ext = [".dart"] }
+"Ruby"        = { cat = "language", aliases = ["ruby"], ext = [".rb"] }
+"PHP"         = { cat = "language", aliases = ["php"], ext = [".php"] }
+"Scala"       = { cat = "language", aliases = ["scala"], ext = [".scala"] }
+"Lua"         = { cat = "language", aliases = ["=Lua"], ext = [".lua"] }
+"Shell"       = { cat = "language", aliases = ["bash", "shell script(ing)?", "powershell", "=sh"], ext = [".sh", ".ps1", ".bash"] }
+"SQL"         = { cat = "language", aliases = ["sql", "pl/sql", "t-sql"], ext = [".sql"] }
+"HTML/CSS"    = { cat = "language", aliases = ["html5?", "css3?", "scss", "sass"], ext = [".html", ".css", ".scss", ".sass"] }
+"Solidity"    = { cat = "language", aliases = ["solidity"], ext = [".sol"] }
+"GDScript"    = { cat = "language", aliases = ["gdscript"], ext = [".gd"] }
+
+# ---------------------------------------------------------------- web / backend frameworks
+"Node.js"     = { cat = "framework", aliases = ["node\\.?js", "=Node", "nodejs"], npm = ["@types/node", "nodemon", "tsx", "ts-node"] }
+"Express"     = { cat = "framework", aliases = ["express\\.?js", "=Express"], npm = ["express"] }
+"NestJS"      = { cat = "framework", aliases = ["nest\\.?js"], npm = ["@nestjs/core"] }
+"Fastify"     = { cat = "framework", aliases = ["fastify"], npm = ["fastify"] }
+"Hono"        = { cat = "framework", aliases = ["=Hono"], npm = ["hono"] }
+"React"       = { cat = "framework", aliases = ["re:\\bReact(\\.?js)?\\b(?!\\s+Native)", "reactjs", "react hooks"], npm = ["react"] }
+"Next.js"     = { cat = "framework", aliases = ["next\\.?js"], npm = ["next"] }
+"Vue"         = { cat = "framework", aliases = ["vue\\.?js", "=Vue", "nuxt"], npm = ["vue", "nuxt"] }
+"Angular"     = { cat = "framework", aliases = ["angular(js)?"], npm = ["@angular/core"] }
+"Svelte"      = { cat = "framework", aliases = ["svelte(kit)?"], npm = ["svelte", "@sveltejs/kit"] }
+"Redux"       = { cat = "framework", aliases = ["redux", "zustand"], npm = ["redux", "@reduxjs/toolkit", "zustand"] }
+"Tailwind CSS"= { cat = "framework", aliases = ["tailwind( ?css)?"], npm = ["tailwindcss"] }
+"Vite"        = { cat = "tool", aliases = ["=Vite", "webpack"], npm = ["vite", "webpack"] }
+"Electron"    = { cat = "framework", aliases = ["electron"], npm = ["electron"] }
+"Tauri"       = { cat = "framework", aliases = ["tauri"], npm = ["@tauri-apps/api"], cargo = ["tauri"] }
+"Three.js"    = { cat = "framework", aliases = ["three\\.?js", "webgl"], npm = ["three", "@react-three/fiber"] }
+"FastAPI"     = { cat = "framework", aliases = ["fastapi"], pypi = ["fastapi"] }
+"Django"      = { cat = "framework", aliases = ["django"], pypi = ["django", "djangorestframework"] }
+"Flask"       = { cat = "framework", aliases = ["flask"], pypi = ["flask"] }
+"Pydantic"    = { cat = "framework", aliases = ["pydantic"], pypi = ["pydantic"] }
+"Spring Boot" = { cat = "framework", aliases = ["spring( ?boot)?", "spring framework", "hibernate", "jpa"], maven = ["org.springframework*", "spring-boot*", "hibernate*"] }
+"Gin"         = { cat = "framework", aliases = ["=Gin", "gin-gonic", "fiber", "echo framework"], go = ["github.com/gin-gonic/gin", "github.com/gofiber/fiber*", "github.com/labstack/echo*"] }
+"Tokio"       = { cat = "framework", aliases = ["tokio", "axum", "actix"], cargo = ["tokio", "axum", "actix-web"] }
+"Ruby on Rails" = { cat = "framework", aliases = ["rails", "ruby on rails"], gem = ["rails"] }
+"Laravel"     = { cat = "framework", aliases = ["laravel"] }
+"GraphQL"     = { cat = "framework", aliases = ["graphql", "apollo"], npm = ["graphql", "@apollo/*"], pypi = ["graphene", "strawberry-graphql"] }
+"gRPC"        = { cat = "framework", aliases = ["grpc", "protobuf", "protocol buffers"], npm = ["@grpc/*"], pypi = ["grpcio"], go = ["google.golang.org/grpc"], files = ["*.proto"] }
+"WebSockets"  = { cat = "concept", aliases = ["web ?sockets?", "socket\\.io", "real-?time communication", "webrtc"], npm = ["ws", "socket.io", "socket.io-client"], pypi = ["websockets", "python-socketio"], go = ["github.com/gorilla/websocket"] }
+"Ink (CLI)"   = { cat = "framework", aliases = ["=Ink"], npm = ["ink"] }
+"Drizzle ORM" = { cat = "data", aliases = ["drizzle"], npm = ["drizzle-orm"] }
+"Prisma"      = { cat = "data", aliases = ["prisma"], npm = ["prisma", "@prisma/client"], files = ["*schema.prisma"] }
+"SQLAlchemy"  = { cat = "data", aliases = ["sqlalchemy", "alembic"], pypi = ["sqlalchemy", "alembic", "sqlmodel"] }
+"Zod"         = { cat = "tool", aliases = ["=Zod"], npm = ["zod"] }
+
+# ---------------------------------------------------------------- data stores / messaging
+"PostgreSQL"  = { cat = "data", aliases = ["postgres(ql)?", "psql"], npm = ["pg", "postgres", "@neondatabase/serverless"], pypi = ["psycopg*", "asyncpg"], go = ["github.com/jackc/pgx*", "github.com/lib/pq"] }
+"MySQL"       = { cat = "data", aliases = ["mysql", "mariadb"], npm = ["mysql", "mysql2"], pypi = ["pymysql", "mysqlclient", "mysql-connector-python"] }
+"SQLite"      = { cat = "data", aliases = ["sqlite"], npm = ["better-sqlite3", "sqlite3"], pypi = ["aiosqlite"] }
+"MongoDB"     = { cat = "data", aliases = ["mongo(db)?", "mongoose"], npm = ["mongodb", "mongoose"], pypi = ["pymongo", "motor"] }
+"Redis"       = { cat = "data", aliases = ["redis"], npm = ["redis", "ioredis", "bullmq"], pypi = ["redis"] }
+"Kafka"       = { cat = "data", aliases = ["kafka"], npm = ["kafkajs"], pypi = ["kafka-python", "confluent-kafka", "aiokafka"] }
+"RabbitMQ"    = { cat = "data", aliases = ["rabbitmq", "amqp"], npm = ["amqplib"], pypi = ["pika", "aio-pika"] }
+"Celery"      = { cat = "data", aliases = ["celery"], pypi = ["celery"] }
+"Elasticsearch" = { cat = "data", aliases = ["elastic ?search", "opensearch", "=ELK"], pypi = ["elasticsearch", "opensearch-py"], npm = ["@elastic/elasticsearch"] }
+"Firebase"    = { cat = "data", aliases = ["firebase", "firestore"], npm = ["firebase", "firebase-admin"], pypi = ["firebase-admin"] }
+"Supabase"    = { cat = "data", aliases = ["supabase"], npm = ["@supabase/supabase-js"] }
+"Cassandra"   = { cat = "data", aliases = ["cassandra", "scylla(db)?"] }
+"DynamoDB"    = { cat = "data", aliases = ["dynamo ?db"] }
+"NoSQL"       = { cat = "concept", aliases = ["nosql"] }
+"Apache Spark"= { cat = "data", aliases = ["=Spark", "apache spark", "pyspark"], pypi = ["pyspark"] }
+"Pandas"      = { cat = "data", aliases = ["pandas", "numpy"], pypi = ["pandas", "numpy", "polars"] }
+
+# ---------------------------------------------------------------- infra / cloud / devops
+"Docker"      = { cat = "infra", aliases = ["docker", "containeri[sz]ation", "containers?"], files = ["dockerfile", "*/dockerfile", "docker-compose*.yml", "docker-compose*.yaml", "compose.yml", "compose.yaml", "*.dockerfile"] }
+"Kubernetes"  = { cat = "infra", aliases = ["kubernetes", "=k8s", "helm", "=EKS", "=GKE", "=AKS"], files = ["*chart.yaml", "k8s/*", "*/k8s/*", "kustomization.yaml"] }
+"AWS"         = { cat = "infra", aliases = ["=AWS", "amazon web services", "=EC2", "=S3", "lambda functions?", "aws lambda", "cloudformation"], npm = ["aws-sdk", "@aws-sdk/*"], pypi = ["boto3", "botocore"], files = ["serverless.yml"] }
+"GCP"         = { cat = "infra", aliases = ["=GCP", "google cloud", "bigquery", "cloud run"], npm = ["@google-cloud/*"], pypi = ["google-cloud-*"] }
+"Azure"       = { cat = "infra", aliases = ["azure"], npm = ["@azure/*"], pypi = ["azure-*"] }
+"Terraform"   = { cat = "infra", aliases = ["terraform", "infrastructure as code", "=IaC", "pulumi"], files = ["*.tf"] }
+"GitHub Actions" = { cat = "infra", aliases = ["github actions"], files = [".github/workflows/*"] }
+"CI/CD"       = { cat = "concept", aliases = ["ci/cd", "ci-cd", "continuous integration", "continuous delivery", "continuous deployment", "jenkins", "gitlab ci"], files = [".github/workflows/*", ".gitlab-ci.yml", "jenkinsfile", ".circleci/*"] }
+"Linux"       = { cat = "infra", aliases = ["linux", "unix", "ubuntu"] }
+"Nginx"       = { cat = "infra", aliases = ["nginx", "reverse proxy", "load balancers?"], files = ["nginx.conf", "*/nginx.conf", "*.nginx"] }
+"Vercel"      = { cat = "infra", aliases = ["vercel", "netlify", "cloudflare workers"], files = ["vercel.json", "netlify.toml", "wrangler.toml"] }
+"Git"         = { cat = "tool", aliases = ["=Git", "git", "github", "gitlab", "version control", "bitbucket"] }
+"Observability" = { cat = "infra", aliases = ["observability", "prometheus", "grafana", "opentelemetry", "monitoring", "logging", "datadog"], npm = ["prom-client", "@opentelemetry/*"], pypi = ["prometheus-client", "opentelemetry-*"] }
+
+# ---------------------------------------------------------------- AI / ML
+"LLMs"        = { cat = "ai", aliases = ["llms?", "large language models?", "gen ?ai", "generative ai", "=GPT(-?4|-?3\\.5)?", "foundation models?", "openai", "anthropic", "claude", "gemini"], npm = ["openai", "@anthropic-ai/sdk", "@google/generative-ai", "@google/genai", "ai", "groq-sdk", "ollama"], pypi = ["openai", "anthropic", "google-generativeai", "google-genai", "groq", "ollama", "litellm"] }
+"RAG"         = { cat = "ai", aliases = ["=RAG", "retrieval[- ]augmented( generation)?"] }
+"AI Agents"   = { cat = "ai", aliases = ["ai agents?", "agentic", "multi-?agents?", "autonomous agents?", "tool[- ]calling", "function[- ]calling", "=MCP", "model context protocol", "langgraph", "crewai", "autogen"], npm = ["@modelcontextprotocol/sdk", "@langchain/langgraph", "@openai/agents", "@anthropic-ai/claude-agent-sdk"], pypi = ["langgraph", "crewai", "autogen*", "mcp", "openai-agents", "claude-agent-sdk"] }
+"LangChain"   = { cat = "ai", aliases = ["langchain", "llama ?index"], npm = ["langchain", "@langchain/*", "llamaindex"], pypi = ["langchain*", "llama-index*", "llama_index"] }
+"Prompt Engineering" = { cat = "ai", aliases = ["prompt engineering", "prompt design", "prompting"] }
+"Vector Search" = { cat = "ai", aliases = ["vector (databases?|db|search|stores?)", "embeddings?", "semantic search", "similarity search", "qdrant", "pinecone", "weaviate", "milvus", "chroma(db)?", "pgvector", "faiss"], npm = ["@qdrant/*", "@pinecone-database/*", "chromadb"], pypi = ["qdrant-client", "pinecone*", "chromadb", "faiss-*", "pgvector", "weaviate-client", "sentence-transformers"] }
+"Qdrant"      = { cat = "ai", aliases = ["qdrant"], npm = ["@qdrant/*"], pypi = ["qdrant-client"] }
+"Machine Learning" = { cat = "ai", aliases = ["machine learning", "=ML", "ml models?", "scikit-?learn", "sklearn", "xgboost"], pypi = ["scikit-learn", "xgboost", "lightgbm"] }
+"Deep Learning" = { cat = "ai", aliases = ["deep learning", "neural networks?", "pytorch", "tensorflow", "keras", "=CNNs?", "transformers?( models?)?"], pypi = ["torch", "tensorflow", "keras", "jax", "transformers"] }
+"PyTorch"     = { cat = "ai", aliases = ["pytorch", "=torch"], pypi = ["torch", "torchvision", "pytorch-lightning"] }
+"Hugging Face"= { cat = "ai", aliases = ["hugging ?face", "transformers library"], pypi = ["transformers", "huggingface-hub", "datasets", "accelerate", "peft"], npm = ["@huggingface/*", "@xenova/transformers"] }
+"ONNX"        = { cat = "ai", aliases = ["onnx", "onnx ?runtime"], pypi = ["onnx", "onnxruntime*", "optimum"], npm = ["onnxruntime-*"] }
+"NLP"         = { cat = "ai", aliases = ["=NLP", "natural language processing", "text classification", "named entity", "spacy", "nltk"], pypi = ["spacy", "nltk"] }
+"Computer Vision" = { cat = "ai", aliases = ["computer vision", "opencv", "image processing", "object detection", "yolo"], pypi = ["opencv-python*", "ultralytics", "pillow", "mediapipe"] }
+"Speech AI"   = { cat = "ai", aliases = ["speech[- ]to[- ]text", "text[- ]to[- ]speech", "=TTS", "=STT", "=ASR", "voice ?bots?", "whisper", "speech recognition"], pypi = ["openai-whisper", "faster-whisper", "elevenlabs", "pyttsx3", "deepgram-sdk"], npm = ["elevenlabs", "@deepgram/sdk"] }
+"Fine-tuning" = { cat = "ai", aliases = ["fine[- ]?tun(e|ing)", "=LoRA", "=RLHF", "=PEFT"], pypi = ["peft", "trl", "unsloth"] }
+
+# ---------------------------------------------------------------- mobile / games / media
+"React Native"= { cat = "mobile", aliases = ["react native", "expo"], npm = ["react-native", "expo"] }
+"Flutter"     = { cat = "mobile", aliases = ["flutter"], files = ["pubspec.yaml"] }
+"Android"     = { cat = "mobile", aliases = ["android", "jetpack compose"], files = ["androidmanifest.xml", "*/androidmanifest.xml", "build.gradle.kts"] }
+"iOS"         = { cat = "mobile", aliases = ["=iOS", "xcode", "uikit"] }
+"Game Development" = { cat = "framework", aliases = ["game (development|dev|engine)", "phaser", "unity", "godot", "unreal"], npm = ["phaser", "pixi.js", "kaboom", "kaplay", "matter-js"], files = ["project.godot"] }
+"FFmpeg"      = { cat = "tool", aliases = ["ffmpeg", "video processing", "video pipelines?", "media pipelines?"], pypi = ["ffmpeg-python", "moviepy"], npm = ["fluent-ffmpeg", "@ffmpeg/ffmpeg"] }
+"Web Scraping"= { cat = "tool", aliases = ["web ?scraping", "scrapers?", "crawlers?", "web crawling", "beautiful ?soup", "scrapy", "puppeteer", "selenium"], pypi = ["beautifulsoup4", "scrapy", "selenium", "playwright", "trafilatura", "selectolax"], npm = ["puppeteer", "cheerio", "playwright"] }
+"Browser Extensions" = { cat = "tool", aliases = ["chrome extensions?", "browser extensions?"], npm = ["@types/chrome", "webextension-polyfill", "plasmo", "wxt", "@crxjs/vite-plugin"] }
+"Discord Bots"= { cat = "tool", aliases = ["discord bots?"], npm = ["discord.js"], pypi = ["discord.py", "py-cord", "nextcord"] }
+
+# ---------------------------------------------------------------- testing
+"Testing"     = { cat = "testing", aliases = ["unit test(s|ing)?", "integration test(s|ing)?", "test[- ]driven", "=TDD", "automated testing", "test automation", "jest", "pytest", "junit", "mocha", "vitest", "playwright"], npm = ["jest", "vitest", "mocha", "@playwright/test", "cypress", "@testing-library/*"], pypi = ["pytest", "pytest-*"], maven = ["junit*", "org.junit*"] }
+
+# ---------------------------------------------------------------- CS fundamentals & concepts
+"Data Structures & Algorithms" = { cat = "concept", aliases = ["data structures?", "algorithms?", "=DSA", "problem[- ]solving", "competitive programming", "leetcode", "codeforces"] }
+"OOP"         = { cat = "concept", aliases = ["object[- ]oriented( programming| design)?", "=OOPS?", "=OOD"] }
+"Design Patterns" = { cat = "concept", aliases = ["design patterns?", "solid principles", "clean (code|architecture)"] }
+"Operating Systems" = { cat = "concept", aliases = ["operating systems?", "=OS"] }
+"Computer Networks" = { cat = "concept", aliases = ["computer networks?", "networking fundamentals", "tcp/?ip", "http/?2", "=DNS", "=TCP", "=UDP"] }
+"DBMS"        = { cat = "concept", aliases = ["=DBMS", "database (management|design|systems?)", "data model(l)?ing", "schema design", "relational databases?", "=RDBMS", "indexing"] }
+"REST APIs"   = { cat = "concept", aliases = ["restful( apis?| services)?", "rest (apis?|services|web services|endpoints)", "=REST", "api (design|development)", "web services", "=APIs?"] }
+"Microservices" = { cat = "concept", aliases = ["micro-?services?", "service[- ]oriented"] }
+"Distributed Systems" = { cat = "concept", aliases = ["distributed (systems?|computing|backends?)", "fault[- ]toleran(t|ce)", "load balancing", "horizontal(ly)? scal(e|ing|able)", "high availability", "consensus", "sharding", "replication"] }
+"System Design" = { cat = "concept", aliases = ["system design", "systems design", "low[- ]level design", "high[- ]level design", "=LLD", "=HLD", "software architecture", "scalable (systems|architecture|services)"] }
+"Concurrency" = { cat = "concept", aliases = ["multi-?threading", "concurren(cy|t programming)", "parallel (programming|processing|execution)", "async(hronous)? programming", "asyncio", "goroutines?"] }
+"Caching"     = { cat = "concept", aliases = ["caching", "cache layers?", "=CDN"] }
+"Message Queues" = { cat = "concept", aliases = ["message (queues?|brokers?)", "pub/?sub", "event[- ]driven", "event streaming", "job queues?", "task queues?"] }
+"Performance Optimization" = { cat = "concept", aliases = ["performance (optimi[sz]ation|tuning)", "low[- ]latency", "latency", "throughput", "profiling"] }
+"Auth & Security" = { cat = "concept", aliases = ["authentication", "authori[sz]ation", "oauth2?", "=JWT", "=SSO", "=RBAC"], npm = ["jsonwebtoken", "next-auth", "passport", "@clerk/*", "bcrypt", "better-auth"], pypi = ["pyjwt", "python-jose", "passlib", "authlib"] }
+"Full-Stack"  = { cat = "concept", aliases = ["full[- ]?stack"] }
+"Backend"     = { cat = "concept", aliases = ["back[- ]?end", "server[- ]side"] }
+"Frontend"    = { cat = "concept", aliases = ["front[- ]?end", "client[- ]side", "=UI", "user interfaces?"] }
+"CLI Tools"   = { cat = "tool", aliases = ["command[- ]line( tools?| interfaces?)?", "=CLIs?", "terminal (apps?|tools?|ui)", "=TUI"], npm = ["commander", "yargs", "ink", "inquirer", "@clack/prompts"], pypi = ["click", "typer", "rich", "textual"], cargo = ["clap", "ratatui"] }
+"Agile"       = { cat = "concept", aliases = ["agile", "scrum", "kanban", "sprints?"] }
+"Cloud"       = { cat = "concept", aliases = ["cloud (computing|native|platforms?|services|infrastructure)", "cloud-native", "serverless"] }

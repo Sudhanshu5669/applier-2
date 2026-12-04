@@ -1,0 +1,79 @@
+% Jake's Resume layout (MIT, github.com/jakegut/resume), adapted for Tectonic/XeTeX.
+% Shared by every resume. Each resume file \input's nothing: build_resume.py inlines this
+% file wherever a resume says %%PREAMBLE%%, so a resume compiles on its own anywhere.
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{fontspec}
+% CMU Serif is Computer Modern with bold small caps, matching the pdfLaTeX original.
+\IfFontExistsTF{cmunrm.otf}{\setmainfont{cmunrm}[Extension=.otf, BoldFont=cmunbx, ItalicFont=cmunti, BoldItalicFont=cmunbi]}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% CMU's real small-caps glyphs extract as "EDUCATiON" or "BHARTiYA", which confuses ATS parsers.
+% Fake small caps instead: each word's first letter at full size, the rest as real capitals
+% scaled to 80%. Looks the same; extracts as plain "EDUCATION".
+\usepackage{graphicx}
+\ExplSyntaxOn
+\seq_new:N \l__fsc_words_seq
+\seq_new:N \l__fsc_out_seq
+\cs_new_protected:Npn \__fsc_word:n #1
+  { \tl_head:n {#1} \scalebox{0.8}{ \text_uppercase:n { \tl_tail:n {#1} } } }
+\NewDocumentCommand{\fakesc}{m}
+  {
+    \seq_set_split:Nnn \l__fsc_words_seq { ~ } {#1}
+    \seq_set_map:NNn \l__fsc_out_seq \l__fsc_words_seq { \__fsc_word:n {##1} }
+    \seq_use:Nn \l__fsc_out_seq { ~ }
+  }
+\ExplSyntaxOff
+\newcommand{\resumeName}[1]{\textbf{\Huge \fakesc{#1}}}
+
+\titleformat{\section}{
+  \vspace{-4pt}\raggedright\large\bfseries
+}{}{0em}{\fakesc}[\color{black}\titlerule \vspace{-5pt}]
+
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{#2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeGroupLabel}[1]{\item[]\hspace{-1.2em}\small\textbf{#1}\vspace{-4pt}}
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
